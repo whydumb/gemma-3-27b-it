@@ -1,6 +1,6 @@
 # 🥈 Top 1.6% on Kaggle — 113th of 7,142 teams in Google's Gemma 4 Agent Competition
 
-**8 minutes. 28 tool calls. One shot per bug.** A Gemma 4 SWE agent submission that fixes real GitHub issues on a hard time budget — ~120 tasks back to back, 12 hours, no internet.
+**8 minutes. 28 tool calls. One shot per bug.** A Gemma 4 SWE agent submission that takes on real GitHub issues on a hard time budget — ~120 tasks back to back, 12 hours, no internet.
 
 ![Silver Medal](https://img.shields.io/badge/Kaggle-Silver%20Medal-C0C0C0?logo=kaggle&logoColor=white)
 ![Rank](https://img.shields.io/badge/Rank-113%20%2F%207142-20BEFF)
