@@ -16,25 +16,41 @@
   <img src="assets/kaggle-silver-certificate.jpg" alt="Kaggle Certificate of Achievement — Silver Medalist" width="720">
 </p>
 
-## Solution: Budget-Fit Single Agent
+## Submission: Budget-Fit Single Agent
+
+> **Credit:** The agent design is **not my own work**. The four agent files in the submission
+> (`agent.yaml`, `configs/sampling.yaml`, `eval_config.yaml`, `prompts/system.md`) are taken unchanged from
+> **Wilmer E. Henao's** public Kaggle notebook
+> [Gemma 4 Agent: Budget-Fit Single Agent (V5)](https://www.kaggle.com/code/verracodeguacas/gemma-4-agent-budget-fit-single-agent),
+> which itself builds on the competition's official `sample_submission` prompt.
+> The budget choices and the 129-run local analysis below are his.
 
 Notebook: [`score-to-gemma-4.ipynb`](score-to-gemma-4.ipynb) — CPU, Internet off, Run All, submit the generated `submission.zip`.
 
-A single SWE agent (`gemma-4-31b-it-qat-w4a16-ct`) on the official starter prompt. The difference is that the
-**time and tool-call budget were chosen from measured runs instead of guessed**. The hidden set runs ~120 tasks
-back to back within 12 hours, so every minute spent on a task that will fail is taken from one that could pass.
+### What the original notebook does (summary of Henao's work)
 
-| Setting | Starter / common forks | Here | Why |
+A single SWE agent (`gemma-4-31b-it-qat-w4a16-ct`) whose time and tool-call budget were chosen from his measured runs.
+The hidden set runs ~120 tasks back to back within 12 hours, so time spent on a task that will fail is taken from one that could pass.
+
+| Setting | Starter / common forks | Budget-Fit | Rationale (from the original notebook) |
 |---|---|---|---|
-| Time per task | 4 min, or no cap | **8 min** | In 129 local runs, only about half of the fixes Gemma eventually finds are in place after 4 min |
-| Tool calls per task | 40–100 | **28** | Runs still exploring after many calls almost never succeed; the cap pays for the longer time cap |
-| Explore rule (prompt) | none | **edit by the 12th call** | Runs with no source edit by call 12 fail 87% of the time |
-| `max_output_tokens` | 16384 | **8192** | vLLM rejects prompt + max output > 32,768 tokens, which kills long tasks |
+| Time per task | 4 min, or no cap | **8 min** | In 129 local runs, only about half of eventual fixes were in place after 4 min |
+| Tool calls per task | 40–100 | **28** | Runs still exploring after many calls almost never succeed |
+| Explore rule (prompt) | none | **edit by the 12th call** | Runs with no source edit by call 12 failed 87% of the time |
+| `max_output_tokens` | 16384 | **8192** | vLLM rejects prompt + max output > 32,768 tokens |
 | Command timeout | 60–120 s | **240 s** | The scoring pytest run uses the same timeout; some test files need ~100 s |
 | Graph tools | recommended | **discouraged** | They only match exact fully-qualified ids and usually return nothing |
 
 Sampling: `temperature 0.2`, `top_p 0.95`, thinking budget 4096.
-Public LB scores for this exact file set: mean ≈ 0.17 over ten draws (range 0.13–0.18); identical submissions move by about ±2 of 58 tasks.
+
+### My changes
+
+1. **Submission output handling** — the notebook also writes the files unpacked to `/kaggle/working/submission_bundle/`
+   (in addition to `submission.zip`), because the scorer looks for an unpacked `agent.yaml` under `/kaggle/working`,
+   and it checks the archive after writing it.
+2. **Reproducibility notes** — a section on how much the public score of this exact file set varies between identical
+   submissions, using Dariush Afshar's public-notebook census: mean ≈ 0.17 over ten scored draws (range 0.13–0.18),
+   about ±2 of 58 tasks between identical runs, so one public score is not a comparison.
 
 ## Other files
 
