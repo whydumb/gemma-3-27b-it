@@ -1,14 +1,52 @@
+# 🥈 Kaggle Silver Medal — Google: The Gemma 4 Developer Agent Competition
+
+![Silver Medal](https://img.shields.io/badge/Kaggle-Silver%20Medal-C0C0C0?logo=kaggle&logoColor=white)
+![Rank](https://img.shields.io/badge/Rank-113%20%2F%207142-20BEFF)
+![Top](https://img.shields.io/badge/Top-1.6%25-success)
+
+| | |
+|---|---|
+| **Competition** | Google - The Gemma 4 Developer Agent Competition |
+| **Result** | 🥈 Silver Medal |
+| **Rank** | **113th** of **7,142** teams (top ~1.6%) |
+| **Awarded** | December 3, 2026 |
+| **Team** | LEEKANG |
+
+<p align="center">
+  <img src="assets/kaggle-silver-certificate.jpg" alt="Kaggle Certificate of Achievement — Silver Medalist" width="720">
+</p>
+
+## Solution: Budget-Fit Single Agent
+
+Notebook: [`score-to-gemma-4.ipynb`](score-to-gemma-4.ipynb) — CPU, Internet off, Run All, submit the generated `submission.zip`.
+
+A single SWE agent (`gemma-4-31b-it-qat-w4a16-ct`) on the official starter prompt. The difference is that the
+**time and tool-call budget were chosen from measured runs instead of guessed**. The hidden set runs ~120 tasks
+back to back within 12 hours, so every minute spent on a task that will fail is taken from one that could pass.
+
+| Setting | Starter / common forks | Here | Why |
+|---|---|---|---|
+| Time per task | 4 min, or no cap | **8 min** | In 129 local runs, only about half of the fixes Gemma eventually finds are in place after 4 min |
+| Tool calls per task | 40–100 | **28** | Runs still exploring after many calls almost never succeed; the cap pays for the longer time cap |
+| Explore rule (prompt) | none | **edit by the 12th call** | Runs with no source edit by call 12 fail 87% of the time |
+| `max_output_tokens` | 16384 | **8192** | vLLM rejects prompt + max output > 32,768 tokens, which kills long tasks |
+| Command timeout | 60–120 s | **240 s** | The scoring pytest run uses the same timeout; some test files need ~100 s |
+| Graph tools | recommended | **discouraged** | They only match exact fully-qualified ids and usually return nothing |
+
+Sampling: `temperature 0.2`, `top_p 0.95`, thinking budget 4096.
+Public LB scores for this exact file set: mean ≈ 0.17 over ten draws (range 0.13–0.18); identical submissions move by about ±2 of 58 tasks.
+
+## Other files
+
+The `gemma-3-27b-it` config and tokenizer files (`config.json`, `tokenizer.model`, `chat_template.json`, …) are kept
+here for reference. Model weights are **not** included — get them from
+[Hugging Face](https://huggingface.co/google/gemma-3-27b-it) or [Kaggle](https://www.kaggle.com/models/google/gemma-3) under the Gemma license.
+
 ---
-license: gemma
-library_name: transformers
-pipeline_tag: image-text-to-text
-extra_gated_heading: Access Gemma on Hugging Face
-extra_gated_prompt: To access Gemma on Hugging Face, you’re required to review and
-  agree to Google’s usage license. To do this, please ensure you’re logged in to Hugging
-  Face and click below. Requests are processed immediately.
-extra_gated_button_content: Acknowledge license
-base_model: google/gemma-3-27b-pt
----
+
+<details>
+<summary><b>Original Gemma 3 model card (Google DeepMind)</b></summary>
+
 
 # Gemma 3 model card
 
@@ -533,3 +571,4 @@ alternatives.
 [ml-pathways]: https://blog.google/technology/ai/introducing-pathways-next-generation-ai-architecture/
 [sustainability]: https://sustainability.google/operating-sustainably/
 [gemini-2-paper]: https://arxiv.org/abs/2312.11805
+</details>
